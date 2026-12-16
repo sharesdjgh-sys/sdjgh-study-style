@@ -180,6 +180,7 @@ export default async function SdjEventPage({
         {[
           {
             name: "팡팡스타",
+            guide: "/event-guide/index.html",
             shot: pangpangstar,
             logo: pangLogo,
             alt: "눈 덮인 학교 운동장에서 스킵이 멜로에게 폴짝 별똥 박치기를 쓰는 실제 게임 화면",
@@ -200,7 +201,7 @@ export default async function SdjEventPage({
             moves: [["등교", "안개 속 미로 한가운데 학교 찾기"], ["하교", "학교에서 내 집까지 달리기"]],
             win: "학교에 들른 뒤 내 집에 먼저 도착하면 승리!",
           },
-        ].map(({ name, shot, logo, alt, caption, hook, play, moves, win }) => (
+        ].map(({ name, shot, logo, alt, caption, hook, play, moves, win, guide }) => (
           <article key={name} className={styles.gameFeature}>
             <div className={styles.gameText}>
               <h3>
@@ -236,6 +237,31 @@ export default async function SdjEventPage({
               </a>
               <figcaption>{caption}</figcaption>
             </figure>
+            {guide && (
+              <a id="pangpangstar-guide" className={styles.gameGuide} href={guide}>
+                <span className={styles.guideLabel}>{name} 캐릭터 도감</span>
+                <strong>어떤 필살기가 있을까?</strong>
+                <span>공부캐 16명의 기술과 조작법을 한눈에!</span>
+                <span className={styles.guideCast} aria-hidden="true">
+                  {["lumi", "moa", "melo"].map((id) => (
+                    <Image
+                      key={id}
+                      src={`/event-guide/media/${id}-cover.webp`}
+                      alt=""
+                      width={240}
+                      height={320}
+                      sizes="(max-width: 680px) 36vw, 195px"
+                    />
+                  ))}
+                </span>
+                <span className={styles.guideAction}>
+                  AI 게임 자세히 살펴보기
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            )}
           </article>
         ))}
       </section>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#599adb">
+  <title>팡팡스타 캐릭터 가이드 | StudyCrew × PangPang Star</title>
+  <meta name="description" content="서대전여고 팡팡스타 대전 가이드. 캐릭터 16명의 전투 성향과 기술, 필살기, 조작법을 한눈에 확인하세요.">
+  <meta property="og:image" content="media/logo.webp">
+  <link rel="icon" href="media/star.webp">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="crew.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body id="home">
+<main>
+  <dialog id="guide" aria-labelledby="helpTitle">
+    <form method="dialog"><h2 id="helpTitle">조작과 승리 방법</h2><button autofocus>닫기</button></form>
+    <section id="how">
+    <div class="paper rules">
+      <h2>상대의 목숨 3개를 먼저 뺏어 보세요!</h2>
+      <p>아래 두 가지 방법으로 목숨을 하나씩 뺏을 수 있어요.</p>
+      <ul><li>상대 체력을 0으로 만들기</li><li>상대를 무대 밖으로 떨어뜨리기</li></ul>
+      <p>한 라운드는 90초예요. 시간이 끝나면 목숨이 더 많이 남은 쪽이 이겨요. 목숨이 같으면 받은 피해가 적은 쪽이, 피해까지 같으면 다음에 상대를 먼저 탈락시킨 쪽이 이겨요.</p>
+      <strong>두 라운드를 먼저 이기면 최종 승리!</strong>
+      <h2>처음에는 이렇게!</h2>
+      <ul>
+        <li>상대를 맞히거나 공격을 받으면 별이 차요.</li>
+        <li>별 1개로 고유 기술을 쓰거나 3개를 모아 필살기를 써 보세요.</li>
+        <li>밖으로 밀려나면 무대 쪽으로 이동하면서 공중에서 점프 키를 한 번 더 누르세요.</li>
+      </ul>
+    </div>
+    <div class="paper controls">
+      <table>
+        <thead><tr><th>동작</th><th>1P</th><th>2P</th></tr></thead>
+        <tbody id="helpRows"></tbody>
+      </table>
+      <p>패링은 맞기 직전에 상대 쪽 방향키를 새로 눌러요. 회피는 바라보는 쪽으로 짧게 이동해요.</p>
+      <p>게임에서 키를 바꿨다면 변경한 키를 사용하세요.</p>
+    </div>
+    </section>
+  </dialog>
+  <div class="arena">
+    <header class="wrap">
+      <img class="brand" src="media/logo.webp" width="560" height="216" alt="StudyCrew × 팡팡스타">
+      <button id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l8-8M3 12l8 8"/></svg>캐릭터 선택</button>
+      <button id="controls" aria-haspopup="dialog">게임 방법<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg></button>
+      <button class="quizStart">내 캐릭터 찾기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </header>
+    <section id="crew" class="wrap board" aria-labelledby="title">
+      <div class="selectLine">
+        <div class="heading">
+          <h1 id="title" tabindex="-1">캐릭터 선택<img src="media/star.webp" alt=""></h1>
+        </div>
+        <div class="types" role="tablist" aria-label="학습 유형">
+          <button id="visual" role="tab" aria-controls="visual-panel" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>시각형</button>
+          <button id="auditory" role="tab" aria-controls="auditory-panel" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14q0-2 2-2h2v8H5q-2 0-2-2ZM21 14q0-2-2-2h-2v8h2q2 0 2-2Z"/></svg>청각형</button>
+          <button id="motion" role="tab" aria-controls="motion-panel" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="4" r="2"/><path d="m5 11 3-4 5 1 4 4 4-1M13 8l-3 6 5 2 1 6M10 14l-3 5H2"/></svg>운동형</button>
+          <button id="tactile" role="tab" aria-controls="tactile-panel" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5a1.6 1.6 0 0 1 3.2 0v6-8a1.6 1.6 0 0 1 3.2 0v8-6a1.6 1.6 0 0 1 3.2 0v7-4a1.6 1.6 0 0 1 3.2 0v6q0 8-7 8h-1q-4 0-6.5-4l-3-5a1.7 1.7 0 0 1 2.6-2Z"/></svg>촉각형</button>
+        </div>
+      </div>
+      <div id="choices"></div>
+    </section>
+    <section hidden class="wrap board details" id="details" aria-labelledby="identity">
+      <div class="poster">
+        <div class="art" aria-hidden="true">
+          <img id="portrait" alt="" draggable="false">
+        </div>
+        <div class="caption">
+          <h1 id="identity" tabindex="-1"></h1>
+          <div class="pager">
+            <button id="prev" aria-label="이전 캐릭터"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l8-8M3 12l8 8"/></svg></button>
+            <span id="position"></span>
+            <button id="next" aria-label="다음 캐릭터"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18l-8-8m8 8-8 8"/></svg></button>
+          </div>
+        </div>
+        <p id="intro"></p>
+        <button id="try" class="ink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 21 12 5 21Z" fill="currentColor"/></svg>기술 써보기</button>
+      </div>
+      <div class="brief">
+        <h2 id="pickText"></h2>
+        <div id="moves"></div>
+        <h3>이럴 때 써 보세요</h3><p id="hint"></p>
+        <h3>이럴 땐 조심!</h3><p id="weakness"></p>
+      </div>
+    </section>
+  </div>
+  <section class="wrap" id="common" aria-labelledby="commonTitle">
+    <div class="sheetHead">
+      <div class="printBrand"><p>팡팡스타 · 16명 모두 사용 가능</p><h2>공통 기술 한눈에 보기</h2></div>
+      <img class="printBrand" src="media/logo.webp" alt="StudyCrew × 팡팡스타">
+      <h2 id="commonTitle"><img src="media/star.webp" alt="">공통 기술</h2>
+      <button id="printCommon">한 장 인쇄</button>
+    </div>
+    <div class="sheetBody">
+      <section class="timing">
+        <h3 class="printBrand">타이밍이 중요한 네 동작</h3>
+        <p class="demoHint">16명 모두 쓸 수 있어요. 동작을 눌러 모아의 시범을 보세요.</p>
+        <button class="example blockDemo" aria-label="패링 동작 재생" aria-describedby="blockSteps">
+          <span class="motionPic" aria-hidden="true">
+            <img class="guardFox" src="media/moa-pose-idle.webp" alt="">
+            <img class="attacker" src="media/melo-pose-attack.webp" alt="">
+            <img class="guardFx" src="media/parry.webp" alt="">
+          </span>
+          <span class="techCopy" id="blockSteps">
+            <strong>패링 <i aria-hidden="true">▶</i></strong>
+            <span>맞기 직전 <b>상대 쪽 방향키</b>만 톡! 이미 누르고 있다면 뗐다가 다시 눌러요.</span>
+            <span class="keyPair"><span>상대가 오른쪽일 때</span><span>1P <kbd>H</kbd>　2P <kbd>→</kbd></span></span>
+          </span>
+        </button>
+        <button class="example dodgeDemo" aria-label="회피 동작 재생" aria-describedby="dodgeSteps">
+          <span class="motionPic" aria-hidden="true">
+            <img class="afterOne" src="media/moa-pose-run.webp" alt="">
+            <img class="afterTwo" src="media/moa-pose-run.webp" alt="">
+            <img class="runner" src="media/moa-pose-run.webp" alt="">
+          </span>
+          <span class="techCopy" id="dodgeSteps">
+            <strong>회피 <i aria-hidden="true">▶</i></strong>
+            <span>먼저 피할 쪽을 보고 <b>Shift</b>를 눌러요. 잠시 무적이 되어 공격을 피해요.</span>
+            <span class="keyPair"><span>1P <kbd>왼쪽 Shift</kbd></span><span>2P <kbd>오른쪽 Shift</kbd></span></span>
+          </span>
+        </button>
+        <button class="example riseDemo" aria-label="위 공격 동작 재생" aria-describedby="riseSteps">
+          <span class="motionPic" aria-hidden="true"><span class="foxFrame"></span></span>
+          <span class="techCopy" id="riseSteps">
+            <strong>위 공격 <i aria-hidden="true">▶</i></strong>
+            <span>상대가 머리 위로 뛰면 <b>위와 기본 공격을 동시에</b> 눌러 띄워요.</span>
+            <span class="keyPair"><span>1P <kbd>T</kbd> + <kbd>D</kbd></span><span>2P <kbd>↑</kbd> + <kbd>/</kbd></span></span>
+          </span>
+        </button>
+        <button class="example fallDemo" aria-label="점프 후 아래 공격 동작 재생" aria-describedby="fallSteps">
+          <span class="motionPic" aria-hidden="true"><span class="foxFrame"></span></span>
+          <span class="techCopy" id="fallSteps">
+            <strong>점프 후 아래 공격 <i aria-hidden="true">▶</i></strong>
+            <span>먼저 점프하고 위 키를 떼요. 상대 위에서 <b>아래와 기본 공격</b>을 함께 눌러요.</span>
+            <span class="keyPair"><span>1P <kbd>T</kbd> 후 <kbd>G</kbd> + <kbd>D</kbd></span><span>2P <kbd>↑</kbd> 후 <kbd>↓</kbd> + <kbd>/</kbd></span></span>
+          </span>
+        </button>
+        <p class="parryNote"><b>패링에 성공하면</b> 피해 없이 별 반 개를 얻어요. 근접 공격을 막으면 상대가 0.5초간 멈춰요. <strong>필살기는 패링할 수 없어요.</strong></p>
+      </section>
+      <button id="keyToggle" aria-controls="keyGuide" aria-expanded="false">1P · 2P 전체 조작표 <span aria-hidden="true">⌄</span></button>
+      <section class="keyGuide" id="keyGuide">
+        <h3 class="printBrand">기본 키와 사용법</h3>
+        <p><b>+</b> 표시는 동시에, <b>‘후’</b>는 순서대로 눌러요.</p>
+        <table aria-label="공통 기술별 1P와 2P 기본 조작">
+          <thead><tr><th scope="col">동작</th><th scope="col">1P</th><th scope="col">2P</th></tr></thead>
+          <tbody id="commonRows"></tbody>
+        </table>
+        <p class="punctuation"><b>2P 기호 키</b>　/ 슬래시　. 마침표　, 쉼표　; 세미콜론</p>
+        <p class="keyNote">고유 기술과 필살기는 키만 같고 효과는 캐릭터마다 달라요. 게임에서 키를 바꿨다면 바꾼 키를 쓰세요.</p>
+      </section>
+    </div>
+  </section>
+  <section class="wrap board overview" id="overview" aria-labelledby="winTitle">
+    <h2 id="winTitle"><img src="media/heart.webp" alt="">이렇게 이겨요</h2>
+    <div class="explain">
+      <p class="goal">상대의 <strong>목숨 3개</strong>를 먼저 뺏으면 라운드 승리!</p>
+      <ul class="knockouts">
+        <li><span>상대 체력을 <strong>0</strong>으로 만들기</span><b><img src="media/heart.webp" alt="">목숨 −1</b></li>
+        <li><span>상대를 <strong>무대 밖</strong>으로 떨어뜨리기</span><b><img src="media/heart.webp" alt="">목숨 −1</b></li>
+      </ul>
+      <div class="numbers">
+        <span><b>90초</b>라운드 시간</span>
+        <span><b>3개</b>시작 목숨</span>
+        <span><b>2승</b>최종 승리 조건</span>
+      </div>
+      <p class="small">시간이 다 되면 남은 목숨이 많은 쪽이 이겨요.</p>
+    </div>
+    <button id="real" aria-label="대결 시작 화면 크게 보기">
+      <img loading="lazy" width="1920" height="1080" alt="">
+      <b>대결 시작 화면 크게 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></b>
+    </button>
+  </section>
+  <dialog id="gallery" aria-label="실제 대전 화면">
+    <form method="dialog"><h2>실제 대전 화면</h2><button>닫기</button></form>
+    <img id="screen" alt="">
+    <div class="shotNav"><p id="caption" aria-live="polite"></p><button id="nextShot">다음 장면 →</button></div>
+  </dialog>
+  <dialog id="quiz" aria-labelledby="quizTitle">
+    <form method="dialog"><h2 id="quizTitle">내 캐릭터 찾기</h2><button>닫기</button></form>
+    <div id="questions" aria-live="polite"></div>
+  </dialog>
+  <section hidden class="wrap board lab" id="practice" aria-labelledby="training">
+    <div class="return"><button id="all">← 캐릭터 선택</button><button id="up">↑ 캐릭터 소개</button></div>
+    <div class="labTop">
+      <div><h2 id="training" tabindex="-1"></h2><p id="mission"></p></div>
+      <div class="tools">
+        <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg>다시 시작</button>
+      </div>
+    </div>
+    <div class="modeBar">
+      <div class="seg" aria-label="체험 모드" role="group">
+        <button id="challenge" aria-pressed="true">별 모으기 도전</button>
+        <button id="free" aria-pressed="false">자유 체험</button>
+      </div>
+      <button id="swap"></button>
+    </div>
+    <div class="trainer">
+      <div class="stageWrap">
+        <div id="stage" aria-label="기술 체험 화면">
+          <div class="hud">
+            <div class="charge"><b id="player"></b><span id="stars" role="img"></span></div>
+            <div class="life"><div><b id="opponent"></b><strong id="hp"></strong></div><div class="bar"><i id="fill"></i></div></div>
+          </div>
+          <img id="actor" class="sprite" alt=""><img id="target" class="sprite" alt="">
+          <img id="shot" alt="" hidden><span id="hit"></span><span id="damage"></span>
+          <div id="burst" hidden><img alt="" id="banner"><strong id="bannerText"></strong></div>
+          <div id="victory" hidden>
+            <video muted playsinline preload="none" id="movie"></video>
+            <strong id="win"></strong>
+            <button id="playAgain">한 번 더!</button>
+          </div>
+        </div>
+        <p id="feedback" role="status"></p>
+      </div>
+      <div id="skills"></div>
+    </div>
+    <p class="rule"><img src="media/star.webp" alt=""><span id="difference"></span></p>
+  </section>
+  <section hidden class="wrap board more bio" aria-labelledby="bioName">
+      <div>
+        <h2 id="bioName"></h2>
+        <h3>공부할 때는?</h3><p id="habit"></p>
+        <button id="other"></button>
+      </div>
+      <div class="combat">
+        <svg id="chart" viewBox="0 0 330 285" role="img"></svg>
+        <p>전체 16명 기준 · 5점 만점</p>
+      </div>
+  </section>
+  <footer class="wrap"><img loading="lazy" width="108" src="media/logo.webp" alt="StudyCrew × PangPang Star"><span>StudyCrew × 서대전여자고등학교</span><a href="/events/sdj?from=qr" target="_blank" rel="noopener">학교 이벤트 ↗</a></footer>
+</main>
+</body>
+</html>

@@ -65,3 +65,23 @@ test("일반 행사 링크에서도 카카오톡 로그인으로 참여를 시�
   })).toBeVisible();
   await expect(page.locator('#start a[href="/quiz"]')).toHaveCount(0);
 });
+
+test("행사에서 팡팡스타 도감을 열고 새로고침 후에도 캐릭터를 볼 수 있다", async ({ page }) => {
+  await page.goto("/events/sdj?from=qr");
+  const guide = page.getByRole("link", { name: /팡팡스타 캐릭터 도감/ });
+  await expect(guide).toContainText("AI 게임 자세히 살펴보기");
+  await guide.click();
+  await expect(page).toHaveURL(/\/event-guide\/index\.html$/);
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  await expect(page.getByRole("tabpanel").getByRole("button")).toHaveCount(4);
+  await page.getByRole("button", { name: /루미 .*소개 보기/ }).click();
+  await expect(page).toHaveURL(/#lumi$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "루미", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "캐릭터 선택", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "공통 기술", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /학교 이벤트/ })).toHaveAttribute(
+    "href",
+    "/events/sdj?from=qr",
+  );
+});
