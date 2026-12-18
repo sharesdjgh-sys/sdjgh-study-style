@@ -16,18 +16,20 @@ export async function renderGoods(
       ? sharp(
           join(
             process.cwd(),
-            `public/characters/thumbs/${card.code}${card.code === "auditory-solo-flexible" ? "-v2" : ""}.png`,
+            "public/characters/thumbs",
+            `${card.code}${card.code === "auditory-solo-flexible" ? "-v2" : ""}.png`,
           ),
         )
           .png()
           .toBuffer()
       : sharp(
-          join(
-            process.cwd(),
-            prizeNumber
-              ? `art/characters/special/events/sdj-character-v2/${card.id}.webp`
-              : `art/goods/${card.id}.webp`,
-          ),
+          prizeNumber
+            ? join(
+                process.cwd(),
+                "art/characters/special/events/sdj-character-v2",
+                `${card.id}.webp`,
+              )
+            : join(process.cwd(), "art/goods", `${card.id}.webp`),
         )
           .png()
           .toBuffer(),

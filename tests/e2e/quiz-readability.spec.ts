@@ -128,7 +128,7 @@ test("질문·선택지 가독성과 안내 펼치기, 답변 복구부터 최�
   await page.getByRole("button", { name: "이전", exact: true }).click();
   await expect(page.locator(".situation-option input").first()).toBeChecked();
   await page.getByRole("button", { name: "다음 질문" }).click();
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".site-footer")).toBeHidden();
   await expect(
     page.locator(
@@ -136,10 +136,10 @@ test("질문·선택지 가독성과 안내 펼치기, 답변 복구부터 최�
     ),
   ).toBeVisible();
   await expect(
-    page.locator('.quiz-signature img[alt="서대전여자고등학교"]'),
+    page.locator('.quiz-signature img[alt$="서대전여자고등학교"]'),
   ).toBeVisible();
   await expect(
-    page.locator('.site-footer img[alt="서대전여자고등학교"]'),
+    page.locator('.site-footer img[alt$="서대전여자고등학교"]'),
   ).toHaveCount(0);
   const pairIndex = QUESTIONS.findIndex((q) => q.kind === "pair");
   let previousAnchors:

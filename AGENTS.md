@@ -17,3 +17,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - When recommending a Git commit message, always include the work duration and the exact model configuration used in the commit body.
 - Write the duration as `작업 시간: ...`.
 - Write the full exposed model identifier and reasoning effort as `작업 모델: gpt-5.6-sol medium` rather than using a broad family name such as `Codex (GPT-5)`. Do not omit the reasoning effort or guess unavailable configuration values.
+
+## Deployment storage checks
+
+- For changes to server file access, media assets, or packaging, run `npm run build` and review file tracing warnings and route sizes, including pre-existing warnings. Investigate whole-project tracing before reporting success.
+- Keep dynamic paths scoped to fixed directories. List runtime assets in `outputFileTracingIncludes` and verify the production traces with `scripts/check-function-traces.mjs`. The 80 MB per-route project asset budget is a local safeguard. Report Vercel Functions Storage separately from local asset sizes.

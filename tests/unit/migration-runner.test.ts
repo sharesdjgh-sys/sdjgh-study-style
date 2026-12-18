@@ -68,13 +68,13 @@ it("실제 마이그레이션 실행기가 단일 명령 prepared query로 설�
         )
       ).rows,
     ).toEqual([{ type_code: "visual-solo-planned" }]);
-    expect(
-      (
-        await db.query<{ total: number }>(
-          "SELECT count(*)::int AS total FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'",
-        )
-      ).rows[0].total,
-    ).toBe(20);
+    const tables = await db.query<{ table_name: string }>(
+      "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'",
+    );
+    expect(tables.rows).toHaveLength(22);
+    expect(tables.rows.map((row) => row.table_name)).toEqual(
+      expect.arrayContaining(["sdj_qr_rewards", "sdj_prize_cards"]),
+    );
     expect((await db.query("SELECT study_rollup()")).rows).toHaveLength(1);
     expect(
       (await db.query("SELECT total FROM study_daily WHERE version='history'"))

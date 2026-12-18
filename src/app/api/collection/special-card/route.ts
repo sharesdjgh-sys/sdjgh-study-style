@@ -30,14 +30,20 @@ export async function GET(request: Request) {
       (
         await database()`SELECT number FROM sdj_prize_cards WHERE account_id=${owner.id}::uuid AND design=${modality ?? "group-photo"}`
       ).length > 0;
-    const photograph = await readFile(
-      join(
-        process.cwd(),
-        prize
-          ? `art/characters/special/events/sdj-school-v2/${modality ?? "group-photo"}.${extension}`
-          : `art/characters/special/${modality ? `families/${modality}${format === "mp4" ? "-loop-8s-v1" : ""}` : "group-photo"}.${extension}`,
-      ),
-    );
+    const path = prize
+      ? join(
+          process.cwd(),
+          "art/characters/special/events/sdj-school-v2",
+          `${modality ?? "group-photo"}.${extension}`,
+        )
+      : modality
+        ? join(
+            process.cwd(),
+            "art/characters/special/families",
+            `${modality}${format === "mp4" ? "-loop-8s-v1" : ""}.${extension}`,
+          )
+        : join(process.cwd(), "art/characters/special", `group-photo.${extension}`);
+    const photograph = await readFile(path);
     const headers: Record<string, string> = {
       "Content-Type": extension === "mp4" ? "video/mp4" : `image/${extension}`,
       "Cache-Control": "private, no-store",

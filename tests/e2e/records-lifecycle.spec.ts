@@ -110,7 +110,7 @@ test("계정 삭제 후 다른 탭의 옛 결과도 사라지고 새 계정에 �
   const other = await context.newPage();
   await visit(other, "/result");
   await expect(other.locator(".character-name")).toHaveText("루미");
-  await visit(page, "/collection");
+  await visit(page, "/account");
   await page
     .getByRole("button", { name: "계정·도감 삭제", exact: true })
     .click();
@@ -119,7 +119,7 @@ test("계정 삭제 후 다른 탭의 옛 결과도 사라지고 새 계정에 �
     .getByRole("button", { name: "계정·도감 삭제", exact: true })
     .click();
   await expect(
-    other.getByRole("heading", { name: "아직 불러올 검사 결과가 없어요." }),
+    other.getByRole("heading", { name: "아직 완료한 검사 결과가 없어요." }),
   ).toBeVisible();
   expect(
     await other.evaluate(() => [
@@ -153,14 +153,15 @@ test("도감 등록 전이어도 계정에 첫 검사가 있으면 다른 결과
       json: { ...EMPTY_COLLECTION, signedIn: true, accountId: "saved-only" },
     }),
   );
-  await page.route("**/api/results", (route) =>
-    route.fulfill({
-      json:
-        route.request().method() === "POST"
-          ? { ok: true }
-          : { results: [first] },
-    }),
-  );
+  const stored = [first];
+  await page.route("**/api/results", (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { results: stored } });
+    const latest = route.request().postDataJSON() as Session;
+    if (!stored.some((item) => item.runId === latest.runId))
+      stored.unshift(latest);
+    return route.fulfill({ json: { ok: true } });
+  });
   await page.route("**/api/events", (route) =>
     route.fulfill({ json: { ok: true } }),
   );
@@ -184,6 +185,7 @@ test("도감 등록 전이어도 계정에 첫 검사가 있으면 다른 결과
   );
   expect(latest.isRetake).toBe(true);
   expect(latest.result).toBe("motion-team-flexible");
+  expect(stored.map((item) => item.runId)).toEqual([latest.runId, first.runId]);
   expect(
     await page.evaluate(() => localStorage.getItem("study-style:first-result")),
   ).toBeNull();

@@ -38,6 +38,7 @@ vi.mock("@/lib/db", () => ({
     ),
 }));
 import { POST as register } from "../../src/app/api/collection/register/route";
+import { POST as bonus } from "../../src/app/api/events/sdj/bonus/route";
 import {
   POST as capture,
   GET as referral,
@@ -674,6 +675,80 @@ it("알 수 없는 유형과 파일 경로는 사진 요청으로 허용하지 �
         )
       ).status,
     ).toBe(400);
+  }
+});
+it("송원제 QR 참여부터 첫 검사, 선물 개봉, 당첨 굿즈 교환까지 한 번씩만 처리한다", async () => {
+  const path = "/api/events/sdj/bonus";
+  const claim = () => bonus(request(path));
+  expect((await bonus(request(path, {}, "POST", "https://other.example"))).status).toBe(403);
+  mocks.jar.clear();
+  expect((await claim()).status).toBe(401);
+  mocks.jar.set("study-collection", "session");
+  expect(await (await claim()).json()).toEqual({ status: "awaiting_result" });
+  const result = session();
+  const save = () => register(request("/api/collection/register", { session: result }));
+  expect((await save()).status).toBe(200);
+  expect((await save()).status).toBe(200);
+  expect(await (await claim()).json()).toEqual({ status: "already_granted" });
+  const before = await (await collection()).json();
+  expect(before.cards).toHaveLength(1);
+  expect(before.pending).toHaveLength(1);
+  const unwrap = () => open(request("/api/collection/rewards/open", before.pending[0]));
+  const gift = await (await unwrap()).json();
+  expect(gift.code).not.toBe(result.result);
+  expect(await (await unwrap()).json()).toEqual(gift);
+  const after = await (await collection()).json();
+  expect(after.pending).toHaveLength(0);
+  expect(after.cards).toHaveLength(2);
+  expect(after.referralCount).toBe(0);
+
+  // The fixture truncates the inventory between tests. Seed a known winning design.
+  const id = "visual-solo-planned--daily-01";
+  await db.query(
+    "INSERT INTO sdj_prize_cards(number,design,kind) VALUES (1,$1,'daily')",
+    [id],
+  );
+  await db.query("SELECT credit_stars($1,'practice','outline',1)", [owner]);
+  const redeem = () => goodsPost(request("/api/goods", { id }));
+  const win = await (await redeem()).json();
+  expect(win.outcome).toBe("redeemed");
+  expect(win.progress.prizeNumbers).toEqual({ [id]: 1 });
+  const repeat = await (await redeem()).json();
+  expect(repeat.outcome).toBe("already_owned");
+  expect(repeat.progress.balance).toBe(win.progress.balance);
+  for (const side of ["front", "back"]) {
+    const image = await goodsImage(
+      new Request(origin + `/api/goods/image?id=${id}&side=${side}`),
+    );
+    expect(image.status).toBe(200);
+    expect(image.headers.get("content-type")).toBe("image/jpeg");
+  }
+}, 60000);
+it("교표 당첨자는 단체·유형별 당첨 사진과 기존 모션 영상을 받는다", async () => {
+  mocks.jar.set("study-collection", "session");
+  for (const type of STUDY_TYPES) {
+    await db.query(
+      "INSERT INTO collection_cards(account_id,type_code,source,opened_at) VALUES($1,$2,'referral',now())",
+      [owner, type.code],
+    );
+  }
+  await db.query(
+    `INSERT INTO sdj_prize_cards(number, design, kind, account_id, issued_at)
+     VALUES (25, 'visual', 'family', $1, now()), (29, 'group-photo', 'full', $1, now())`,
+    [owner],
+  );
+  for (const [query, file] of [
+    ["", "events/sdj-school-v2/group-photo.webp"],
+    ["?family=visual&download=1", "events/sdj-school-v2/visual.png"],
+    ["?family=visual&format=mp4", "families/visual-loop-8s-v1.mp4"],
+  ]) {
+    const response = await specialCard(
+      new Request(origin + "/api/collection/special-card" + query),
+    );
+    expect(response.status).toBe(200);
+    expect(digest(new Uint8Array(await response.arrayBuffer()))).toBe(
+      digest(await readFile("art/characters/special/" + file)),
+    );
   }
 });
 it("도감 조회에 실패하면 스페셜 사진을 제공하지 않는다", async () => {

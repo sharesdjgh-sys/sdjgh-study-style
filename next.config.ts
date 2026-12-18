@@ -9,12 +9,25 @@ const config: NextConfig = {
       { pathname: "/goods/*.webp" },
     ],
   },
+  // Only ship runtime artwork, never local snapshots or superseded designs.
+  outputFileTracingExcludes: {
+    "/api/**": ["./.artifacts/**"],
+    "/api/goods/image": [
+      "./art/characters/special/events/sdj-character-v2/before/**",
+    ],
+    "/api/collection/special-card": [
+      "./art/characters/special/**/*.md",
+      "./art/characters/special/**/*.json",
+      "./art/characters/special/**/*.txt",
+    ],
+  },
   outputFileTracingIncludes: {
     "/api/goods/video": ["./art/goods-motion/*.mp4"],
     "/api/goods/image": [
       "./art/goods/*.webp",
       "./art/characters/special/events/sdj-character-v2/*.webp",
       "./public/characters/thumbs/*.png",
+      "./public/seoipi-prize.png",
       "./public/fonts/Pretendard-Medium.woff",
     ],
     "/api/result-card": [

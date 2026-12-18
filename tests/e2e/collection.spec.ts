@@ -276,7 +276,7 @@ test("첫 캐릭터는 비로그인 공개, 재검사는 분석부터 결과까�
   await expect(page.getByRole("dialog")).toContainText("실루엣");
   await page.getByRole("button", { name: "새로 시작", exact: true }).click();
   await expect(
-    page.getByText(/재검사에서는 새 캐릭터를 지급하지 않으며/),
+    page.getByText(/재검사로 새 캐릭터가 추가되지는 않아요/),
   ).toBeVisible();
   await acceptQuizIntro(page);
   const saved = await page.evaluate(() =>
@@ -531,7 +531,7 @@ for (const mode of [
     await expect
       .poll(() =>
         dialog
-          .locator("img")
+          .getByRole("img", { name: "소리, 새로 얻은 공부캐" })
           .evaluate(
             (image: HTMLImageElement) =>
               image.complete && image.naturalWidth > 0,
@@ -618,8 +618,10 @@ test("공유 링크 추천 정보를 검사로 전달하며 클릭만으로 보�
   await page.goto("/share/motion-team-flexible?from=share&ref=ABCDEF1234");
   await page.getByRole("link", { name: "나도 내 공부캐 찾기 →" }).click();
   await expect(page).toHaveURL(/\/quiz\?from=share&ref=ABCDEF1234$/);
-  await expect(page.locator(".quiz-collection-notice")).toBeVisible();
-  expect(captures).toBeGreaterThan(0);
+  await expect(
+    page.getByRole("region", { name: "처음 만난 공부캐, 내 도감에 쏙!" }),
+  ).toBeVisible();
+  await expect.poll(() => captures).toBeGreaterThan(0);
   expect(awards).toBe(0);
 });
 

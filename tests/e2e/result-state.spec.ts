@@ -3,6 +3,7 @@ import { QUESTIONS, VERSION, getType } from "../../src/lib/content";
 import { EMPTY_COLLECTION } from "../../src/lib/collection-contract";
 import type { Session } from "../../src/lib/storage";
 import { answersFor } from "../answers";
+import { mockSkills } from "./skill-fixture";
 import sharp from "sharp";
 
 for (const signedIn of [false, true]) {
@@ -230,6 +231,7 @@ test("계정의 최신 결과가 오래된 기기 결과보다 우선하고 기�
 }, info) => {
   const first = completed("visual-solo-planned", 30000);
   const latest = completed("motion-team-flexible", 1000, true);
+  await mockSkills(page, { unlocked: ["outline", "gallery-walk"] }, "result-owner");
   await api(page, [first, latest], true, first.runId);
   await device(page, first);
   await visit(page);
@@ -278,6 +280,34 @@ test("계정의 최신 결과가 오래된 기기 결과보다 우선하고 기�
       () => JSON.parse(localStorage.getItem("study-style:session")!).mission,
     ),
   ).toBeUndefined();
+});
+
+test("결과에서 코넬 노트를 골라 10분 실천과 평가를 마치면 보상이 유지된다", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const state = await mockSkills(page, { unlocked: ["outline", "cornell"] }, "result-owner");
+  await api(page, [completed("visual-solo-planned")]);
+  await visit(page);
+  await expect(page.locator(".mission-panel h2")).toHaveText("목차 공부법");
+  await page.locator(".toolkit-card", { hasText: "코넬 노트" }).click();
+  await expect(page.locator(".mission-panel h2")).toHaveText("코넬 노트");
+  await page.getByRole("button", { name: "지금 10분 해보기" }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await page.clock.fastForward(600000);
+  await expect(page.getByRole("timer")).toContainText("00:00");
+  const questions = page.locator(".skill-feedback fieldset");
+  await expect(questions).toHaveCount(3);
+  for (const field of await questions.all())
+    await field.getByRole("radio").last().check();
+  await page.getByRole("button", { name: "실천 완료하고 별 1개 받기" }).click();
+  await expect(page.getByText(/첫 실천 완료!/)).toBeVisible();
+  expect(state.progress.practiced).toEqual(["cornell"]);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator(".toolkit-card", { hasText: "코넬 노트" }).click();
+  await expect(page.getByText("첫 보상 받음", { exact: true })).toBeVisible();
+  expect(state.goods.balance).toBe(1);
+  expect(state.completed).toBe(1);
 });
 
 test("서버 결과 조회 실패는 빈 결과로 취급하지 않고 재시도로 복구한다", async ({

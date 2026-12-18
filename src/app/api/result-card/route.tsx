@@ -43,7 +43,8 @@ export async function GET(request: Request) {
 async function renderCard(code: string, counts: number[]) {
   const template = resultCardTemplate(code);
   const [plate, font] = await Promise.all([
-    sharp(join(process.cwd(), "public", template.src))
+    // next.config.ts explicitly includes the fixed-v2 templates for this route.
+    sharp(join(/* turbopackIgnore: true */ process.cwd(), "public", template.src))
       .png()
       .toBuffer(),
     readFile(join(process.cwd(), "public/fonts/Pretendard-Medium.woff")),

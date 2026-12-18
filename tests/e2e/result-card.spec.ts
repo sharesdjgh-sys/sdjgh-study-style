@@ -229,6 +229,7 @@ test("계정 결과는 빈 기기에서 7일 뒤에도 복원되고 로그아웃
     route.fulfill({ json: { code: null } }),
   );
   await page.goto("/collection");
+  await page.locator("summary", { hasText: "내 검사 기록" }).click();
   const history = page.getByRole("region", { name: "계정에 저장한 검사 결과" });
   await history.getByRole("link").click();
   await expect(
@@ -241,7 +242,7 @@ test("계정 결과는 빈 기기에서 7일 뒤에도 복원되고 로그아웃
   signedIn = false;
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "아직 불러올 검사 결과가 없어요." }),
+    page.getByRole("heading", { name: "요청한 검사 기록을 찾을 수 없어요." }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "내 공부캐 이미지로 저장", exact: true }),
@@ -259,15 +260,15 @@ test("원화 로딩 실패는 재시도할 수 있고 재검사는 잠긴 캐릭
   );
   let fail = true;
   await page.route(
-    "**/result-cards/tactile-solo-flexible-fixed-v2.webp",
-    (route) => (fail ? route.abort() : route.continue()),
+    "**/api/result-card?*",
+    (route) => (fail ? route.fulfill({ status: 503 }) : route.continue()),
   );
   await page.goto("/result");
   await page
     .getByRole("button", { name: "내 공부캐 이미지로 저장", exact: true })
     .click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
-    "카드 그림을 불러오지 못했어요",
+    "카드를 만들지 못했어요",
   );
   fail = false;
   await page
@@ -276,14 +277,11 @@ test("원화 로딩 실패는 재시도할 수 있고 재검사는 잠긴 캐릭
     .click();
   await expect(page.locator(".keepsake-preview")).toBeVisible();
   await page.getByRole("button", { name: "카드 미리보기 닫기" }).click();
-  await page.evaluate(
-    (s) =>
-      localStorage.setItem(
-        "study-style:session",
-        JSON.stringify({ ...s, isRetake: true }),
-      ),
-    s,
-  );
+  // 최초 카드가 없는 기기에는 재검사 결과만 남아 있어도 내보낼 카드가 없다.
+  await page.evaluate((retake) => {
+    localStorage.removeItem("study-style:first-result");
+    localStorage.setItem("study-style:session", JSON.stringify(retake));
+  }, { ...session("motion-team-flexible"), isRetake: true });
   await page.reload();
   await expect(page.locator(".result-character .mystery-card")).toBeVisible();
   await expect(

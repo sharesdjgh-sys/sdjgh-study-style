@@ -92,6 +92,7 @@ test("미응답 검사, 복구, 동점 선택, 결과와 활동 평가", async (
   await expect(scene).toHaveAttribute("aria-pressed", "true");
   await scene.click();
   await expect(scene).toHaveAttribute("aria-pressed", "false");
+  await page.getByText("이 결과는 어떻게 읽으면 좋을까요?", { exact: true }).click();
   await expect(
     page.getByText("비슷한 후보 중 직접 선택한 대표 스타일이에요."),
   ).toBeVisible();
@@ -104,35 +105,31 @@ test("미응답 검사, 복구, 동점 선택, 결과와 활동 평가", async (
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await expect(page.locator(".mission-panel h2")).toHaveText("목차 공부법");
-  await expect(page.locator(".mission-panel")).toContainText("러버덕 설명법");
-  await expect(page.locator(".mission-panel")).toContainText("간격 반복 일정");
-  await page.locator(".toolkit-card", { hasText: "코넬 노트" }).click();
-  await expect(page.locator(".mission-panel h2")).toHaveText("코넬 노트");
-  await expect(page.getByText(/외울 용어 5개/)).toBeVisible();
-  await expect(page.locator(".level-tip")).toContainText("3개로 줄여요");
-  await page.getByRole("button", { name: "지금 10분 해보기" }).click();
-  await page
-    .getByRole("button", { name: "해봤어요 · 도움 됐어요", exact: true })
-    .click();
-  await page.reload();
-  await expect(page.locator(".mission-panel h2")).toHaveText("코넬 노트");
+  await expect(page.locator(".skill-gate h2")).toHaveText("목차 공부법");
+  await expect(page.locator(".toolkit-tips")).toContainText("러버덕 설명법");
+  await expect(page.locator(".toolkit-tips")).toContainText("간격 반복 일정");
+  const cornell = page.locator(".toolkit-card", { hasText: "코넬 노트" });
+  await cornell.click();
+  await expect(cornell).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".skill-gate h2")).toHaveText("코넬 노트");
   await expect(
-    page.getByRole("button", { name: "해봤어요 · 도움 됐어요", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page
-    .getByRole("button", { name: "이 기기의 기록 지우기", exact: true })
-    .click();
+    page.getByRole("button", { name: "카카오 로그인하고 시작하기" }),
+  ).toBeVisible();
+  await expect(page.locator(".mission-panel")).toHaveCount(0);
+  await page.goto("/privacy");
+  const clear = page.getByRole("button", { name: "이 브라우저의 검사 기록 삭제" });
+  await clear.click();
   await page.getByRole("button", { name: "취소", exact: true }).click();
+  await page.goto("/result");
   await expect(
     page.getByRole("heading", { name: "차분한 지도 설계자" }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "이 기기의 기록 지우기", exact: true })
-    .click();
-  await page.getByRole("button", { name: "기록 지우기", exact: true }).click();
+  await page.goto("/privacy");
+  await clear.click();
+  await page.getByRole("button", { name: "기록 삭제", exact: true }).click();
+  await page.goto("/result");
   await expect(
-    page.getByRole("heading", { name: "아직 불러올 검사 결과가 없어요." }),
+    page.getByRole("heading", { name: "아직 완료한 검사 결과가 없어요." }),
   ).toBeVisible();
 });
 test("저장소 차단과 공유 실패에서도 사용 가능", async ({ page }) => {
@@ -143,7 +140,7 @@ test("저장소 차단과 공유 실패에서도 사용 가능", async ({ page }
   });
   await page.goto("/quiz");
   await acceptQuizIntro(page);
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
     "답변은 이 창에서만 유지돼요",
   );
   await answerFirst(page, 0);

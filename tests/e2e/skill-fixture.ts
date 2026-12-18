@@ -7,8 +7,8 @@ import { EMPTY_GOODS } from "../../src/lib/goods";
 export async function mockSkills(
   page: Page,
   overrides: Partial<SkillProgress> = {},
+  owner = "e1dcbb36-9c6e-4de6-8f57-f11b43765a7c",
 ) {
-  const owner = "e1dcbb36-9c6e-4de6-8f57-f11b43765a7c";
   const state = {
     signedIn: true,
     installInvitation: false,

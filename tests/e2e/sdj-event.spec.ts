@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mockSkills } from "./skill-fixture";
 
 test("포스터 QR에서 실제 배지 카드를 살펴보고 공부캐 검사로 이동한다", async ({
   page,
@@ -84,4 +85,80 @@ test("행사에서 팡팡스타 도감을 열고 새로고침 후에도 캐릭�
     "href",
     "/events/sdj?from=qr",
   );
+});
+
+test("QR 로그인 복귀 후 보상 상태에 따라 검사·도감으로 이동하고 실패 시 재시도한다", async ({ page }) => {
+  await mockSkills(page);
+  const url = "/events/sdj?from=qr&bonus=1&auth=success";
+  let outcome = "unavailable";
+  let claims = 0;
+  await page.route("**/api/events/sdj/bonus", async (route) => {
+    expect(route.request().method()).toBe("POST");
+    claims++;
+    await route.fulfill({
+      status: outcome === "unavailable" ? 503 : 200,
+      json: { status: outcome },
+    });
+  });
+  await page.goto(url);
+  await expect(page.locator("#start")).toContainText("다시 눌러 주세요");
+  outcome = "awaiting_result";
+  await page.locator("#start button").click();
+  await expect(page).toHaveURL(/\/quiz$/);
+  expect(claims).toBe(2);
+  for (outcome of ["granted", "already_granted", "collection_complete"]) {
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/collection$/);
+  }
+  expect(claims).toBe(5);
+});
+
+test("행사 QR 이미지와 비로그인 지급대장 접근 제한을 확인한다", async ({ request }) => {
+  const qr = await request.get("/api/events/sdj/qr");
+  expect(qr.status()).toBe(200);
+  expect(qr.headers()["content-type"]).toContain("image/png");
+  const png = await qr.body();
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(1200);
+  const ledger = await request.get("/admin/sdj-prizes");
+  expect(ledger.status()).toBe(404);
+  expect(await ledger.text()).not.toContain("지급 완료로 표시");
+});
+
+test("팡팡스타 조작표·추천 퀴즈·별 모으기·자유 체험·영상 링크가 연결된다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/event-guide/index.html");
+  await page.locator("#controls").click();
+  await expect(page.locator("#guide")).toBeVisible();
+  await page.locator("#guide button").first().click();
+  await page.locator("#keyToggle").click();
+  await expect(page.locator("#keyGuide")).toBeVisible();
+  await page.locator(".quizStart").first().click();
+  for (let step = 1; step <= 3; step++) {
+    await expect(page.locator("#questions small")).toHaveText(`${step} / 3`);
+    await page.locator("#questions button").first().click();
+  }
+  const chosen = (await page.locator("#questions h3").innerText()).replace(" 추천!", "");
+  await page.locator("#questions .ink").click();
+  await expect(page.getByRole("heading", { name: chosen, exact: true })).toBeVisible();
+  await page.locator("#try").click();
+  await page.locator("#challenge").click();
+  await page.locator('[data-move="ultimate"]').click();
+  await expect(page.locator("#feedback")).toContainText("별 3개가 더 필요");
+  for (let star = 1; star <= 3; star++) {
+    await page.locator('[data-move="basic"]').click();
+    await expect(page.locator("#stars")).toHaveAttribute("aria-label", `별 ${star}개`);
+    await expect(page.locator("#skills")).not.toHaveAttribute("aria-busy", "true");
+  }
+  await page.locator('[data-move="ultimate"]').click();
+  await expect(page.locator("#stars")).toHaveAttribute("aria-label", "별 0개");
+  await page.locator("#free").click();
+  await expect(page.locator("#stars")).toHaveAttribute("aria-label", "별 3개");
+  await page.locator('[data-move="skill"]').click();
+  await expect(page.locator("#skills")).not.toHaveAttribute("aria-busy", "true");
+  await expect(page.locator("#stars")).toHaveAttribute("aria-label", "별 3개");
+  await page.locator("#challenge").click();
+  await expect(page.locator("#stars")).toHaveAttribute("aria-label", "별 0개");
+  await expect(page.locator(".gameplay iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/5jDquQaAbKc/);
+  await expect(page.locator(".gameplay a")).toHaveAttribute("href", "https://youtu.be/5jDquQaAbKc");
 });
